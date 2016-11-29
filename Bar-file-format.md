@@ -1,22 +1,25 @@
 # Bar file format (.bars)
 
-The *.bars* file format stores bars in a time consecutive order, without gaps. In essence, if you know the starting and ending time of the series and the physical size of the bar type on disk, you can pinpoint any subset of bars with O(1) complexity, no querying or searching has to be performed and no traditional data indexing is required for this to work.
+The *.bars* file format stores a contiguous series of bars in a time consecutive order without gaps. The file format and serialization are custom binary implementations geared towards ultra high performance *(see performance section)*.
 
-Once the starting and ending indexes have been calculated, it is simply a matter of streaming and deserializing the data in order to get it into application scope.
+The file format is designed such that retrieving a subset of the series will be as fast and lightweight as possible. In essence, if you know the starting and ending time of the series and the physical size of the individual bars on disk, you can pinpoint any subset of bars with O(1) complexity, no querying or searching has to be performed and no traditional data indexing is required for this to work.
 
-> It is important to understand that since gaps in the data are stored, the format sacrifices storage space in return for processing simplicity.
+Once you have pinpointed the subset of the file needed, it is simply a matter of streaming and deserializing the data in order to get it into application scope.
+
+> It is important to understand that since gaps in the data are stored, the format sacrifices storage space in return for processing simplicity *and therefore speed*.
 
 ## The physical format
 
-A *.bars* file consists of a header and a body.
+A *.bars* file consists of a **header** *(describing the series)* and a **body** *(containing the actual bar data)*.
 
 ```
 -----------------------------------------------------------------
 |   header   | b1 | b2 | b3 | b4 | b5 | b6 | b7 | b8 | b9 | .....
 -----------------------------------------------------------------
-|     120    | 40 | 40 | 40 | 40 | 40 | 40 | 40 | 40 | 40 | .....
+|     120    |  n |  n |  n |  n |  n |  n |  n |  n |  n | .....
 -----------------------------------------------------------------
 ```
+*Where __n__ is the size of individual bars*
 
 ### Header
 
